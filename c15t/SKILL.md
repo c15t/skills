@@ -12,6 +12,8 @@ Check the target app's dependencies, lockfile, script tags and backend URL. Look
 - **New app with hosted consent records or managed regional policies.** Choose the Inth SDK. The team can build its own UI without running a database. Inth records each choice with the policy that applied.
 - **Hosting unclear.** If the request only mentions a banner or analytics gating, explain both options and ask who should run the backend before installing.
 
+If the app already has a custom banner or another consent manager, ask whether to keep or replace it unless the user already decided. If they keep it, skip the replacement steps and connect their existing UI.
+
 ## Start a new managed app
 
 1. Run `npx @inth/cli init` at the app root and follow the [Inth setup skill](https://inth.com/SKILL.md). Use [`@inth/nextjs`](https://inth.com/docs/sdk/next/quickstart) for Next.js or [`@inth/react`](https://inth.com/docs/sdk/react/quickstart) for React.
@@ -63,7 +65,7 @@ Include production, preview and development origins, with the port where needed.
 
 ## 5. Set up c15t
 
-For an existing installation, read the installed adapter's docs and types and keep its package versions. Skip installation and upgrade steps unless the user requested them. For a script tag, keep the existing script URL.
+For an existing installation, read the installed adapter's docs and types. Keep the script URL for a script tag. If a requested integration needs a missing helper, add only a version compatible with the installed SDK. Keep existing package versions and imports. If no version fits, ask before upgrading.
 
 For a new installation or requested upgrade, resolve exact versions first. Look up `c15t@latest`, and `@c15t/integrations@latest` when any vendor helper is used, with the project's package manager:
 
@@ -97,7 +99,11 @@ Use the framework quickstart's mode and the chosen backend URL. Follow the app's
 
 ## 6. Move every tool behind consent
 
-Work through the inventory one tool at a time. Keep the installed SDK version unless the user asked to upgrade.
+For a v2 app, follow the installed version’s integration guides and keep `@c15t/scripts` and its imports. Skip the v3 instructions below and continue with browser verification. Migrate to `@c15t/integrations` only as part of a requested v3 upgrade.
+
+### Integrations for v3
+
+Work through the inventory one tool at a time.
 
 1. **Read before editing.** Read the bundled integrations overview (`node_modules/c15t/docs/integrations/overview.md`, or `https://c15t.com/docs/integrations/overview.md`), then the tool's full guide and the framework's scripts guide. The overview lists each helper's loading behavior; a search excerpt does not. Note the package version, the guide you read, the helper's import, its required options, and what it does before consent and on withdrawal. Never infer that no helper exists because the app does not use one.
 2. **Pick the mechanism against the site's requirement.**
@@ -121,7 +127,7 @@ Work through the inventory one tool at a time. Keep the installed SDK version un
 4. **Keep the product's events.** Keep vendor IDs, settings, event names and payloads. Point each event caller at the loader c15t owns, and make sure the call is a no-op or queued by the vendor's own documented queue while consent is missing. Never add a queue that replays events collected without consent, replace tracking with empty functions, or keep a second SDK bootstrap to preserve an event API. Check for module-level SDK calls that run before consent is known.
 5. **Withdrawal must stop the tool.** Follow the guide's revocation behavior (opt-out API, reload, or unload). A one-time gate at startup is not enough.
 6. **Tag managers.** Inspect the container's tags too. Non-Google tags ignore Consent Mode; give each a consent requirement, or move it out of the container to its own helper. Expose the categories the downstream tags need in the c15t UI. Report container changes you cannot make yourself with an owner and the exact next step.
-7. **Search again.** For each tool, search the app and shared packages for its ID, domain, global (`gtag`, `fbq`, `posthog`) and old loader. Every remaining match must have a stated role. Keep one loading path per tool. Remove vendor packages from package.json once nothing imports them (for example `@next/third-parties`, `posthog-js`, `@c15t/scripts`); a leftover dependency invites someone to load the vendor again.
+7. **Search again.** For each tool, search the app and shared packages for its ID, domain, global (`gtag`, `fbq`, `posthog`) and old loader. Every remaining match must have a stated role. Keep one loading path per tool. Remove vendor packages such as `@next/third-parties` or `posthog-js` only after confirming that nothing imports them.
 
 Naming: follow the app's conventions. Name consent code for consent (`ConsentProvider`), vendor configuration for the vendor, and event functions for the product action (`trackSignup`). Do not prefix app code with `C15T`, and avoid names like `ConsentAwareAnalytics` or `AnalyticsV2`. Keep exported names other code depends on. Use c15t's documented category values. Remove old consent state, files and dependencies only after checking their remaining consumers. Server-side tracking and forwarding are outside the browser consent boundary; list them separately.
 
