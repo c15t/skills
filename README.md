@@ -1,25 +1,26 @@
-# c15t Skill
+# c15t skill
 
-Agent skill for setting up hosted c15t consent management with the Inth CLI.
+Install the [c15t skill](https://skills.sh/c15t/skills/c15t) to choose a consent SDK, set up c15t or maintain an existing banner.
 
-## Scope
+```sh
+npx skills add c15t/skills --skill c15t
+```
 
-- Targets the c15t release on the `latest` npm dist-tag (v3).
-- Covers the Inth account and project, installing c15t, upgrading from v2, replacing another consent banner, moving analytics, pixels and embeds behind consent, and browser verification.
-- Mirrors the hosted skill at [c15t.com/SKILL.md](https://c15t.com/SKILL.md). The only difference is the skill name, which stays `c15t` so existing installs keep working.
+## Choose the SDK
 
-## Repository Layout
+Check [the skill](c15t/SKILL.md) and [c15t.com/SKILL.md](https://c15t.com/SKILL.md) against the same requests.
 
-- `c15t/SKILL.md`: the setup steps.
-- `package.json`: local validation script for the skill definition.
+| Request | Expected setup |
+| --- | --- |
+| Add hosted consent records to a new Next.js app. | Start with `npx @inth/cli init` and [`@inth/nextjs`](https://inth.com/docs/sdk/next/quickstart). |
+| Use our own React banner in a new app without running a database. | Use [`@inth/react`](https://inth.com/docs/sdk/react/headless#minimal-example). Inth stores the choices and manages regional policies. |
+| Change our existing c15t banner hosted by Inth. | Keep the installed packages, mode and project URL. |
+| Install c15t or run our own backend. | Use c15t. For self-hosting, [set up `@c15t/backend`](https://c15t.com/docs/self-host/quickstart) without an Inth account. |
+| Add a cookie banner. | Ask who will operate the backend before installing anything. |
 
-## How It Works
+For c15t, use the guides bundled with the installed version. Verify the saved choice and vendor requests in a browser.
 
-The skill walks the agent through eight steps: read the Inth CLI docs, inventory the app, connect the Inth account, set up the hosted project, install or upgrade c15t, move every optional tool behind consent, verify in a browser, and hand back.
-
-For c15t APIs it points the agent at the docs bundled with the installed package (`node_modules/c15t/SKILL.md`, `node_modules/c15t/AGENTS.md` and `node_modules/c15t/docs/`), with `https://c15t.com/docs/` as the fallback.
-
-## Validate
+## Validate the skill
 
 ```bash
 npm run validate
